@@ -1,26 +1,329 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+  Design tokens — "dağ evi":
+  a misty blue mountain scene (public/scene.jpg) behind dark glass panels.
+  Navy to ice blue only; white is reserved for the main action. Status colours are pale tints.
+*/
+@theme {
+  --color-paper: #0a1a2c;
+  --color-surface: #10253b;
+  --color-sunk: rgb(176 216 243 / 0.1);
+  --color-ink: #f3f9fd;
+  --color-ink-2: #c8dae7;
+  --color-ink-3: #a3bbcc;
+  --color-line: rgb(190 222 245 / 0.17);
+  --color-line-strong: rgb(190 222 245 / 0.34);
+  --color-glass: rgb(7 21 37 / 0.6);
+  --color-well: rgb(3 12 23 / 0.5);
+
+  --color-brand: #a9daf8;
+  --color-brand-ink: #d6eefc;
+  --color-brand-wash: rgb(120 194 240 / 0.2);
+  --color-on-brand: #08192b;
+
+  --color-ok: #9fe3c8;
+  --color-ok-wash: rgb(90 205 165 / 0.18);
+  --color-wait: #f3d595;
+  --color-wait-wash: rgb(240 190 90 / 0.16);
+  --color-alert: #ffb3a6;
+  --color-alert-wash: rgb(255 120 100 / 0.17);
+
+  --font-display: var(--font-host), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-host), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-control: 12px;
+  --radius-panel: 24px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-paper);
+    -webkit-text-size-adjust: 100%;
+  }
+  body::before {
+    /* The scene, dimmed, stays put behind every screen. */
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(rgb(8 24 42 / 0.62), rgb(6 18 32 / 0.84)),
+      url("/scene-quiet.jpg") 60% 50% / cover no-repeat;
+  }
+  body {
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2.5px solid var(--color-brand);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: var(--color-brand-wash);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    border-radius: var(--radius-control);
+    font-weight: 600;
+    font-size: 0.92rem;
+    border: 1px solid transparent;
+    transition: background-color 120ms, border-color 120ms, color 120ms;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .btn > svg {
+    flex-shrink: 0;
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: #fff;
+    color: var(--color-on-brand);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-brand-ink);
+  }
+  .btn-secondary {
+    background: var(--color-sunk);
+    color: var(--color-ink);
+    border-color: var(--color-line-strong);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    border-color: var(--color-ink-3);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-ink-2);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--color-sunk);
+    color: var(--color-ink);
+  }
+  .btn-danger {
+    background: transparent;
+    color: var(--color-alert);
+    border-color: color-mix(in srgb, var(--color-alert) 45%, transparent);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: var(--color-alert-wash);
+  }
+  .btn-sm {
+    min-height: 2rem;
+    padding: 0 0.7rem;
+    font-size: 0.84rem;
+  }
+  .btn-icon {
+    width: 2.5rem;
+    padding: 0;
+  }
+
+  .field-label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.88rem;
+    margin-bottom: 0.3rem;
+  }
+  .field-hint {
+    font-size: 0.82rem;
+    color: var(--color-ink-3);
+    margin-top: 0.3rem;
+  }
+  .field-error {
+    font-size: 0.82rem;
+    color: var(--color-alert);
+    margin-top: 0.3rem;
+  }
+  .input {
+    width: 100%;
+    min-height: 2.6rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--color-well);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-control);
+    font-size: 0.95rem;
+  }
+  .input:focus {
+    outline: none;
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px var(--color-brand-wash);
+  }
+  .input[aria-invalid="true"] {
+    border-color: var(--color-alert);
+  }
+  textarea.input {
+    min-height: 6rem;
+    line-height: 1.5;
+  }
+
+  .panel {
+    background: var(--color-glass);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-panel);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    background: var(--color-sunk);
+    color: var(--color-ink-2);
+  }
+  .chip-brand { background: var(--color-brand-wash); color: var(--color-brand-ink); }
+  .chip-ok { background: var(--color-ok-wash); color: var(--color-ok); }
+  .chip-wait { background: var(--color-wait-wash); color: var(--color-wait); }
+  .chip-alert { background: var(--color-alert-wash); color: var(--color-alert); }
+
+  .toggle-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-well);
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .toggle-chip[aria-pressed="true"],
+  .toggle-chip:has(input:checked) {
+    background: var(--color-brand-wash);
+    border-color: var(--color-brand);
+    color: var(--color-brand-ink);
+  }
+  .toggle-chip:has(input:focus-visible) {
+    outline: 2.5px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  .tabbar {
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--color-line);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tab {
+    padding: 0.6rem 0.85rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--color-ink-3);
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+    white-space: nowrap;
+  }
+  .tab[aria-selected="true"] {
+    color: var(--color-ink);
+    border-bottom-color: var(--color-brand);
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-sunk) 0%, rgb(176 216 243 / 0.2) 50%, var(--color-sunk) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite linear;
+    border-radius: var(--radius-control);
+  }
+
+  .toast-region {
+    position: fixed;
+    z-index: 60;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(5.25rem + env(safe-area-inset-bottom));
+    display: grid;
+    gap: 0.5rem;
+    width: min(92vw, 26rem);
+  }
+  @media (min-width: 1024px) {
+    .toast-region { bottom: 1.5rem; }
+  }
+  .toast {
+    padding: 0.7rem 1rem;
+    border-radius: 14px;
+    background: var(--color-brand-ink);
+    color: var(--color-on-brand);
+    font-size: 0.9rem;
+    box-shadow: 0 8px 24px rgb(0 8 18 / 0.45);
+    animation: toast-in 180ms ease-out;
+  }
+  .toast-error { background: var(--color-alert); }
+
+  /* The scene at full strength: landing hero and the auth side panel. */
+  .scene {
+    background:
+      linear-gradient(rgb(6 20 36 / 0.2), rgb(6 20 36 / 0.05) 45%, rgb(5 15 27 / 0.5)),
+      url("/scene-quiet.jpg") 62% 50% / cover no-repeat;
+  }
+  @media (min-width: 1024px) {
+    /* The lit venue needs room beside the text; small screens get mountains only. */
+    .scene {
+      background-image: linear-gradient(rgb(6 20 36 / 0.2), rgb(6 20 36 / 0.05) 45%, rgb(5 15 27 / 0.5)), url("/scene.jpg");
+      background-position: 0 0, 36% 60%;
+    }
+  }
+  .scene-frame {
+    border: 7px solid rgb(205 232 250 / 0.26);
+    border-radius: clamp(28px, 4vw, 56px);
+  }
+  .hero-type {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+  }
+  .hero-dim {
+    color: rgb(214 238 252 / 0.62);
+  }
+  /* Inset tile inside a glass card. */
+  .well {
+    background: var(--color-well);
+    border-radius: var(--radius-control);
+  }
+}
+
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
